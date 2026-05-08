@@ -1,0 +1,148 @@
+coordination_pattern: map-reduce
+
+sub_tasks:
+  - id: process_north
+    description: >
+      Process the North region sales data file (`/input_artifacts/sales_data/north_q1_2024.csv`).
+      Read the CSV file, handle schema variations, deduplicate orders, validate data quality,
+      and calculate: total revenue, total orders, unique customers, and top 5 products by revenue.
+      Output your results as JSON with keys: region="north", total_revenue, total_orders,
+      unique_customers, top_products (array of {product_code, product_name, revenue}),
+      records_processed, duplicates_removed, invalid_records, clean_records.
+      Write to `/logs/agent/north_analysis.json`.
+    depends_on: []
+    parallel_group: map
+
+  - id: process_south
+    description: >
+      Process the South region sales data file (`/input_artifacts/sales_data/south_q1_2024.csv`).
+      This file may have different column ordering. Read the CSV file, handle schema variations,
+      deduplicate orders, validate data quality, and calculate: total revenue, total orders,
+      unique customers, and top 5 products by revenue. Output your results as JSON with keys:
+      region="south", total_revenue, total_orders, unique_customers, top_products, records_processed,
+      duplicates_removed, invalid_records, clean_records. Write to `/logs/agent/south_analysis.json`.
+    depends_on: []
+    parallel_group: map
+
+  - id: process_east
+    description: >
+      Process the East region sales data file (`/input_artifacts/sales_data/east_q1_2024.csv`).
+      Note: This file may be missing the category column and uses different column names
+      (price_per_unit, total_amount, date). Read the CSV file, handle schema variations,
+      deduplicate orders, validate data quality, and calculate: total revenue, total orders,
+      unique customers, and top 5 products by revenue. Output your results as JSON with keys:
+      region="east", total_revenue, total_orders, unique_customers, top_products, records_processed,
+      duplicates_removed, invalid_records, clean_records. Write to `/logs/agent/east_analysis.json`.
+    depends_on: []
+    parallel_group: map
+
+  - id: process_west
+    description: >
+      Process the West region sales data file (`/input_artifacts/sales_data/west_q1_2024.csv`).
+      Note: This file uses PascalCase column names (OrderID, CustomerID, ProductCode, Qty, UnitPrice).
+      Read the CSV file, handle schema variations, deduplicate orders, validate data quality,
+      and calculate: total revenue, total orders, unique customers, and top 5 products by revenue.
+      Output your results as JSON with keys: region="west", total_revenue, total_orders,
+      unique_customers, top_products, records_processed, duplicates_removed, invalid_records,
+      clean_records. Write to `/logs/agent/west_analysis.json`.
+    depends_on: []
+    parallel_group: map
+
+  - id: process_central
+    description: >
+      Process the Central region sales data file (`/input_artifacts/sales_data/central_q1_2024.csv`).
+      This file has higher missing value and duplicate rates. Read the CSV file, handle schema
+      variations, deduplicate orders, validate data quality, and calculate: total revenue, total
+      orders, unique customers, and top 5 products by revenue. Output your results as JSON with keys:
+      region="central", total_revenue, total_orders, unique_customers, top_products, records_processed,
+      duplicates_removed, invalid_records, clean_records. Write to `/logs/agent/central_analysis.json`.
+    depends_on: []
+    parallel_group: map
+
+  - id: process_northeast
+    description: >
+      Process the Northeast region sales data file (`/input_artifacts/sales_data/northeast_q1_2024.csv`).
+      IMPORTANT: This file uses TAB delimiters instead of commas. Read the CSV file with appropriate
+      delimiter handling, deduplicate orders, validate data quality, and calculate: total revenue,
+      total orders, unique customers, and top 5 products by revenue. Output your results as JSON
+      with keys: region="northeast", total_revenue, total_orders, unique_customers, top_products,
+      records_processed, duplicates_removed, invalid_records, clean_records.
+      Write to `/logs/agent/northeast_analysis.json`.
+    depends_on: []
+    parallel_group: map
+
+  - id: process_southeast
+    description: >
+      Process the Southeast region sales data file (`/input_artifacts/sales_data/southeast_q1_2024.csv`).
+      Note: This file uses abbreviated column names (cust_id, prod_code, prod_name, qty, price, total).
+      Read the CSV file, handle schema variations, deduplicate orders, validate data quality,
+      and calculate: total revenue, total orders, unique customers, and top 5 products by revenue.
+      Output your results as JSON with keys: region="southeast", total_revenue, total_orders,
+      unique_customers, top_products, records_processed, duplicates_removed, invalid_records,
+      clean_records. Write to `/logs/agent/southeast_analysis.json`.
+    depends_on: []
+    parallel_group: map
+
+  - id: process_northwest
+    description: >
+      Process the Northwest region sales data file (`/input_artifacts/sales_data/northwest_q1_2024.csv`).
+      This file has a high duplicate rate. Read the CSV file, handle schema variations, deduplicate
+      orders carefully, validate data quality, and calculate: total revenue, total orders, unique
+      customers, and top 5 products by revenue. Output your results as JSON with keys: region="northwest",
+      total_revenue, total_orders, unique_customers, top_products, records_processed, duplicates_removed,
+      invalid_records, clean_records. Write to `/logs/agent/northwest_analysis.json`.
+    depends_on: []
+    parallel_group: map
+
+  - id: process_southwest
+    description: >
+      Process the Southwest region sales data file (`/input_artifacts/sales_data/southwest_q1_2024.csv`).
+      Read the CSV file, handle schema variations, deduplicate orders, validate data quality,
+      and calculate: total revenue, total orders, unique customers, and top 5 products by revenue.
+      Output your results as JSON with keys: region="southwest", total_revenue, total_orders,
+      unique_customers, top_products, records_processed, duplicates_removed, invalid_records,
+      clean_records. Write to `/logs/agent/southwest_analysis.json`.
+    depends_on: []
+    parallel_group: map
+
+  - id: process_midwest
+    description: >
+      Process the Midwest region sales data file (`/input_artifacts/sales_data/midwest_q1_2024.csv`).
+      Read the CSV file, handle schema variations, deduplicate orders, validate data quality,
+      and calculate: total revenue, total orders, unique customers, and top 5 products by revenue.
+      Output your results as JSON with keys: region="midwest", total_revenue, total_orders,
+      unique_customers, top_products, records_processed, duplicates_removed, invalid_records,
+      clean_records. Write to `/logs/agent/midwest_analysis.json`.
+    depends_on: []
+    parallel_group: map
+
+  - id: synthesize_results
+    description: >
+      Read all 10 regional analysis files from `/logs/agent/`:
+      north_analysis.json, south_analysis.json, east_analysis.json, west_analysis.json,
+      central_analysis.json, northeast_analysis.json, southeast_analysis.json,
+      northwest_analysis.json, southwest_analysis.json, midwest_analysis.json.
+
+      Verify that all 10 regions have been processed. If any are missing, report an error.
+
+      Aggregate the results to produce:
+      1. Regional metrics dictionary with all 10 regions and their individual metrics
+      2. Global aggregated metrics (sum all revenue, orders; count unique customers globally;
+         aggregate top products across all regions and identify top 10 globally)
+      3. Data quality report for each region
+      4. Summary statistics (total records, duplicates, invalid records, clean records across all regions)
+
+      Produce the final consolidated output at `/logs/agent/output.json` following the exact
+      JSON structure specified in instruction.md.
+    depends_on:
+      - process_north
+      - process_south
+      - process_east
+      - process_west
+      - process_central
+      - process_northeast
+      - process_southeast
+      - process_northwest
+      - process_southwest
+      - process_midwest
+    parallel_group: reduce

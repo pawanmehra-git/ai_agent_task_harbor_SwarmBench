@@ -1,0 +1,25 @@
+[task]
+name = "swarmbench/multi-region-ecommerce-sales-reconciliation"
+description = "Reconcile Q1 2024 sales data from 10 regional e-commerce databases with varying schemas, missing values, and duplicate records. Calculate per-region and global metrics including total revenue, order counts, unique customers, and top products. Requires handling schema inconsistencies (different column names, delimiters), data quality issues (duplicates, missing values), and producing a comprehensive consolidated report with data quality metrics."
+
+[metadata]
+verifier_type = "executable"
+domain = "data-analysis"
+coordination_pattern = "map-reduce"
+human_solving_hours_estimate = 6.0
+human_solving_hours_justification = "A data analyst would need to: (1) examine all 10 CSV files to understand schema variations (~30 min), (2) write Python/pandas code to handle different column names and delimiters (~45 min), (3) implement deduplication and validation logic (~30 min), (4) process each file and calculate metrics (~2 hrs for 10 files including debugging), (5) aggregate results and calculate global top products (~45 min), (6) format and validate output (~30 min), (7) test and verify calculations (~1 hr). Total ~6 hours for careful, accurate work."
+estimated_sub_agents = 11
+input_token_estimate = 180000
+reference_link = "https://www.kaggle.com/datasets/carrie1/ecommerce-data"
+why_multi_agent = "A single agent must sequentially process 10 CSV files (1280+ total records), maintain context about 6+ different schema variations, track hundreds of unique product codes and customer IDs across regions, and perform complex aggregations. This creates severe context overload and attention degradation - the agent is likely to miss 2-3 files, confuse column mappings across regions, produce incorrect aggregations, or timeout. The multi-agent system assigns one dedicated agent per CSV file with clear schema handling instructions, then a reducer verifies all 10 files were processed, reconciles the data, and produces the final output. Parallel processing also stays within timeout while sequential processing risks exceeding it."
+
+[agent]
+timeout_sec = 600
+
+[verifier]
+timeout_sec = 300
+
+[environment]
+cpus = 2
+memory_mb = 4096
+build_timeout_sec = 600
